@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五年级数学应用题大闯关</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --primary: #6C5CE7;
+    --secondary: #00CEC9;
+    --accent: #FD79A8;
+    --success: #00B894;
+    --warning: #FDCB6E;
+    --danger: #E17055;
+    --bg: #F8F9FE;
+    --card: #FFFFFF;
+    --text: #2D3436;
+    --text-light: #636E72;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary), #A29BFE);
+    padding: 20px 24px;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.3);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .title {
+    font-size: 22px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .stat .icon { font-size: 18px; }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFEAA7, #FDCB6E);
+    border-radius: 10px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+
+  /* Main content */
+  .main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 100px;
+  }
+
+  /* Category selector */
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .cat-btn {
+    padding: 14px 12px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--card);
+    cursor: pointer;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .cat-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .cat-btn.active { border-color: var(--primary); background: #F0EDFF; }
+  .cat-btn .emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+
+  /* Question card */
+  .question-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .q-category {
+    display: inline-block;
+    background: #E8F8F5;
+    color: var(--success);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .q-hint {
+    background: #FFF9E6;
+    border-left: 4px solid var(--warning);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #856404;
+    display: none;
+  }
+
+  .q-hint.show { display: block; animation: fadeIn 0.3s; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Answer options */
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option-btn {
+    padding: 14px 18px;
+    border: 2px solid #E9ECEF;
+    border-radius: 14px;
+    background: white;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover { border-color: var(--primary); background: #F8F7FF; }
+
+  .option-btn .letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #F0EDFF;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    border-color: var(--success);
+    background: #E8F8F5;
+    animation: pulse 0.5s;
+  }
+
+  .option-btn.correct .letter {
+    background: var(--success);
+    color: white;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: #FFEAEA;
+  }
+
+  .option-btn.wrong .letter {
+    background: var(--danger);
+    color: white;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  /* Input answer mode */
+  .input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .answer-input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 2px solid #E9ECEF;
+    border-radius: 14px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .answer-input:focus { border-color: var(--primary); }
+
+  .submit-btn {
+    padding: 14px 24px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .submit-btn:hover { background: #5A4BD1; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    display: none;
+    animation: fadeIn 0.3s;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: #E8F8F5; color: #00B894; }
+  .feedback.wrong { background: #FFEAEA; color: #E17055; }
+
+  .feedback .explanation {
+    font-weight: 400;
+    font-size: 14px;
+    margin-top: 8px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+
+  /* Action buttons */
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .hint-btn { background: #FFF3CD; color: #856404; }
+  .hint-btn:hover { background: #FFE69C; }
+  .next-btn { background: var(--secondary); color: white; }
+  .next-btn:hover { background: #00B5B0; }
+
+  /* Achievement popup */
+  .achievement {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: white;
+    padding: 32px;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .achievement.show { transform: translate(-50%, -50%) scale(1); }
+
+  .achievement .emoji { font-size: 64px; margin-bottom: 12px; }
+  .achievement .title { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+  .achievement .desc { font-size: 14px; color: var(--text-light); }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  /* Confetti */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    z-index: 1001;
+    pointer-events: none;
+    animation: fall 2s linear forwards;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Result screen */
+  .result-screen {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+
+  .result-screen.show { display: block; animation: slideIn 0.5s; }
+  .result-emoji { font-size: 80px; margin-bottom: 16px; }
+  .result-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .result-score { font-size: 18px; color: var(--text-light); margin-bottom: 24px; }
+
+  .result-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .result-item {
+    background: var(--card);
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .result-item .num { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .result-item .label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+  .restart-btn {
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--primary), #A29BFE);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108, 92, 231, 0.4); }
+
+  /* Streak indicator */
+  .streak-fire {
+    position: fixed;
+    top: 100px;
+    right: 16px;
+    background: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateX(100px);
+    transition: all 0.4s;
+    z-index: 50;
+  }
+
+  .streak-fire.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="title">🏆 五年级应用题大闯关</div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat"><span class="icon">⭐</span> <span id="score">0</span> 分</div>
+    <div class="stat"><span class="icon">✅</span> <span id="correct-count">0</span>/<span id="total-count">0</span></div>
+    <div class="stat"><span class="icon">🔥</span> 连击 <span id="streak">0</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+  <div class="progress-text">第 <span id="current-q">1</span> 题 / 共 <span id="q-total">10</span> 题</div>
+</div>
+
+<div class="streak-fire" id="streak-popup">🔥 连击 x<span id="streak-num">0</span></div>
+
+<div class="main">
+  <div class="categories" id="categories">
+    <button class="cat-btn active" data-cat="all" onclick="selectCategory('all')">
+      <span class="emoji">🎲</span>全部混合
+    </button>
+    <button class="cat-btn" data-cat="fraction" onclick="selectCategory('fraction')">
+      <span class="emoji">🍕</span>分数应用
+    </button>
+    <button class="cat-btn" data-cat="decimal" onclick="selectCategory('decimal')">
+      <span class="emoji">💰</span>小数应用
+    </button>
+    <button class="cat-btn" data-cat="area" onclick="selectCategory('area')">
+      <span class="emoji">📐</span>面积周长
+    </button>
+    <button class="cat-btn" data-cat="speed" onclick="selectCategory('speed')">
+      <span class="emoji">🚗</span>行程问题
+    </button>
+    <button class="cat-btn" data-cat="ratio" onclick="selectCategory('ratio')">
+      <span class="emoji">⚖️</span>比和比例
+    </button>
+  </div>
+
+  <div id="question-area"></div>
+
+  <div class="result-screen" id="result-screen">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-title" id="result-title">太棒了！</div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-details">
+      <div class="result-item">
+        <div class="num" id="r-correct">0</div>
+        <div class="label">答对</div>
+      </div>
+      <div class="result-item">
+        <div class="num" id="r-accuracy">0%</div>
+        <div class="label">正确率</div>
+      </div>
+      <div class="result-item">
+        <div class="num" id="r-score">0</div>
+        <div class="label">总分</div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restart()">🔄 再来一轮</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="achievement" id="achievement">
+  <div class="emoji" id="ach-emoji">🏆</div>
+  <div class="title" id="ach-title">成就解锁！</div>
+  <div class="desc" id="ach-desc"></div>
+</div>
+
+<script>
+// Question bank
+const questions = {
+  fraction: [
+    {
+      text: "小明有一块巧克力，他吃了 1/4，又给了小红 1/3。这块巧克力还剩几分之几？",
+      options: ["5/12", "7/12", "1/2", "1/6"],
+      answer: 0,
+      explanation: "吃了 1/4 = 3/12，给了 1/3 = 4/12，一共用去 3/12 + 4/12 = 7/12，剩余 12/12 - 7/12 = 5/12"
+    },
+    {
+      text: "一桶水有 24 升，用去了 3/8，还剩多少升？",
+      options: ["9升", "15升", "12升", "18升"],
+      answer: 1,
+      explanation: "用去 24 × 3/8 = 9 升，剩余 24 - 9 = 15 升"
+    },
+    {
+      text: "图书馆有故事书 120 本，科技书是故事书的 2/5，科技书有多少本？",
+      options: ["48本", "60本", "24本", "36本"],
+      answer: 0,
+      explanation: "科技书 = 120 × 2/5 = 240/5 = 48 本"
+    },
+    {
+      text: "一根绳子长 5/6 米，剪去 1/3 米后，还剩多少米？",
+      options: ["1/2米", "2/3米", "1/6米", "4/6米"],
+      answer: 0,
+      explanation: "5/6 - 1/3 = 5/6 - 2/6 = 3/6 = 1/2 米"
+    },
+    {
+      text: "全班有 45 人，其中 2/9 的同学参加了绘画比赛，参加绘画比赛的有多少人？",
+      options: ["10人", "8人", "9人", "5人"],
+      answer: 0,
+      explanation: "45 × 2/9 = 90/9 = 10 人"
+    }
+  ],
+  decimal: [
+    {
+      text: "妈妈去超市买了 3 袋牛奶，每袋 4.5 元，又买了 2 盒饼干，每盒 6.8 元。一共花了多少钱？",
+      options: ["26.1元", "27.1元", "28.1元", "25.1元"],
+      answer: 1,
+      explanation: "牛奶：3 × 4.5 = 13.5 元，饼干：2 × 6.8 = 13.6 元，共 13.5 + 13.6 = 27.1 元"
+    },
+    {
+      text: "小明身高 1.45 米，比小红高 0.12 米。小红身高多少米？",
+      options: ["1.57米", "1.33米", "1.37米", "1.53米"],
+      answer: 1,
+      explanation: "小红身高 = 1.45 - 0.12 = 1.33 米"
+    },
+    {
+      text: "一箱苹果重 12.5 千克，平均分给 5 个家庭，每个家庭分到多少千克？",
+      options: ["2千克", "2.5千克", "3千克", "2.25千克"],
+      answer: 1,
+      explanation: "12.5 ÷ 5 = 2.5 千克"
+    },
+    {
+      text: "一根彩带长 3.6 米，每朵花需要用 0.4 米，最多能做多少朵花？",
+      options: ["8朵", "9朵", "10朵", "7朵"],
+      answer: 1,
+      explanation: "3.6 ÷ 0.4 = 9 朵"
+    },
+    {
+      text: "小华买了一支钢笔 15.8 元和一个笔记本 8.2 元，付了 50 元，应找回多少元？",
+      options: ["25元", "26元", "24元", "27元"],
+      answer: 1,
+      explanation: "共花 15.8 + 8.2 = 24 元，找回 50 - 24 = 26 元"
+    }
+  ],
+  area: [
+    {
+      text: "一块长方形菜地，长 12 米，宽 8 米。它的面积是多少平方米？",
+      options: ["96平方米", "40平方米", "80平方米", "104平方米"],
+      answer: 0,
+      explanation: "面积 = 长 × 宽 = 12 × 8 = 96 平方米"
+    },
+    {
+      text: "一个正方形花坛的边长是 9 米，它的周长是多少米？",
+      options: ["81米", "36米", "27米", "18米"],
+      answer: 1,
+      explanation: "正方形周长 = 边长 × 4 = 9 × 4 = 36 米"
+    },
+    {
+      text: "一个平行四边形的底是 15 厘米，高是 8 厘米，面积是多少平方厘米？",
+      options: ["120平方厘米", "60平方厘米", "46平方厘米", "23平方厘米"],
+      answer: 0,
+      explanation: "平行四边形面积 = 底 × 高 = 15 × 8 = 120 平方厘米"
+    },
+    {
+      text: "一个三角形的底是 10 分米，高是 6 分米，面积是多少平方分米？",
+      options: ["60平方分米", "30平方分米", "16平方分米", "36平方分米"],
+      answer: 1,
+      explanation: "三角形面积 = 底 × 高 ÷ 2 = 10 × 6 ÷ 2 = 30 平方分米"
+    },
+    {
+      text: "一个梯形的上底是 4 厘米，下底是 8 厘米，高是 5 厘米，面积是多少平方厘米？",
+      options: ["60平方厘米", "30平方厘米", "40平方厘米", "20平方厘米"],
+      answer: 1,
+      explanation: "梯形面积 = (上底 + 下底) × 高 ÷ 2 = (4 + 8) × 5 ÷ 2 = 30 平方厘米"
+    }
+  ],
+  speed: [
+    {
+      text: "小明骑自行车每小时行 15 千米，骑了 3 小时，一共行了多少千米？",
+      options: ["45千米", "30千米", "50千米", "35千米"],
+      answer: 0,
+      explanation: "路程 = 速度 × 时间 = 15 × 3 = 45 千米"
+    },
+    {
+      text: "一辆汽车 4 小时行驶了 320 千米，这辆汽车的平均速度是多少？",
+      options: ["80千米/时", "60千米/时", "70千米/时", "90千米/时"],
+      answer: 0,
+      explanation: "速度 = 路程 ÷ 时间 = 320 ÷ 4 = 80 千米/时"
+    },
+    {
+      text: "甲乙两地相距 240 千米，一辆汽车每小时行 60 千米，从甲地到乙地需要几小时？",
+      options: ["3小时", "4小时", "5小时", "6小时"],
+      answer: 1,
+      explanation: "时间 = 路程 ÷ 速度 = 240 ÷ 60 = 4 小时"
+    },
+    {
+      text: "小红步行上学，每分钟走 60 米，走了 15 分钟到达学校。她家到学校有多少米？",
+      options: ["800米", "900米", "750米", "850米"],
+      answer: 1,
+      explanation: "路程 = 速度 × 时间 = 60 × 15 = 900 米"
+    },
+    {
+      text: "甲乙两人同时从两地相向而行，甲每分钟走 70 米，乙每分钟走 50 米，5 分钟后两人相遇。两地相距多少米？",
+      options: ["600米", "500米", "700米", "550米"],
+      answer: 0,
+      explanation: "两人速度和 = 70 + 50 = 120 米/分钟，距离 = 120 × 5 = 600 米"
+    }
+  ],
+  ratio: [
+    {
+      text: "男生和女生的人数比是 3:5，全班有 40 人，女生有多少人？",
+      options: ["25人", "15人", "20人", "30人"],
+      answer: 0,
+      explanation: "总份数 = 3 + 5 = 8，每份 = 40 ÷ 8 = 5 人，女生 = 5 × 5 = 25 人"
+    },
+    {
+      text: "配制一种农药，药粉和水的比是 1:200。现有药粉 3 千克，需要加水多少千克？",
+      options: ["600千克", "400千克", "200千克", "300千克"],
+      answer: 0,
+      explanation: "水 = 药粉 × 200 = 3 × 200 = 600 千克"
+    },
+    {
+      text: "一幅地图的比例尺是 1:50000，图上两地距离 6 厘米，实际距离是多少千米？",
+      options: ["3千米", "30千米", "300千米", "0.3千米"],
+      answer: 0,
+      explanation: "实际距离 = 6 × 50000 = 300000 厘米 = 3000 米 = 3 千米"
+    },
+    {
+      text: "把 120 个苹果按 2:3:1 分给甲乙丙三人，乙分到多少个？",
+      options: ["60个", "40个", "20个", "80个"],
+      answer: 0,
+      explanation: "总份数 = 2 + 3 + 1 = 6，每份 = 120 ÷ 6 = 20，乙 = 20 × 3 = 60 个"
+    },
+    {
+      text: "一台机器 5 小时生产零件 200 个，照这样计算，8 小时能生产多少个零件？",
+      options: ["320个", "300个", "280个", "360个"],
+      answer: 0,
+      explanation: "每小时生产 200 ÷ 5 = 40 个，8 小时生产 40 × 8 = 320 个"
+    }
+  ]
+};
+
+// Game state
+let state = {
+  score: 0,
+  correct: 0,
+  total: 0,
+  streak: 0,
+  maxStreak: 0,
+  currentCategory: 'all',
+  currentQuestions: [],
+  currentIndex: 0,
+  answered: false,
+  hintShown: false,
+  totalPerRound: 10
+};
+
+// Achievements
+const achievements = [
+  { id: 'first', emoji: '🌟', title: '初出茅庐！', desc: '答对了第一道题', check: () => state.correct === 1 },
+  { id: 'streak3', emoji: '🔥', title: '三连击！', desc: '连续答对 3 题', check: () => state.streak >= 3 },
+  { id: 'streak5', emoji: '💥', title: '五连击！', desc: '连续答对 5 题', check: () => state.streak >= 5 },
+  { id: 'perfect', emoji: '🏆', title: '完美通关！', desc: '一轮全部答对', check: () => state.correct === state.totalPerRound && state.total === state.totalPerRound },
+  { id: 'score100', emoji: '💯', title: '百分达人！', desc: '累计获得 100 分', check: () => state.score >= 100 },
+];
+let unlockedAchievements = new Set();
+
+function selectCategory(cat) {
+  state.currentCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-cat="${cat}"]`).classList.add('active');
+  startRound();
+}
+
+function startRound() {
+  state.score = 0;
+  state.correct = 0;
+  state.total = 0;
+  state.streak = 0;
+  state.currentIndex = 0;
+  state.answered = false;
+  state.hintShown = false;
+
+  // Build question list
+  let pool = [];
+  if (state.currentCategory === 'all') {
+    Object.values(questions).forEach(arr => pool.push(...arr));
+  } else {
+    pool = [...questions[state.currentCategory]];
+  }
+  
+  // Shuffle and pick
+  pool = shuffle(pool);
+  state.currentQuestions = pool.slice(0, state.totalPerRound);
+  
+  document.getElementById('q-total').textContent = state.currentQuestions.length;
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('question-area').style.display = 'block';
+  document.getElementById('categories').style.display = 'grid';
+  
+  updateStats();
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderQuestion() {
+  if (state.currentIndex >= state.currentQuestions.length) {
+    showResult();
+    return;
+  }
+
+  const q = state.currentQuestions[state.currentIndex];
+  state.answered = false;
+  state.hintShown = false;
+
+  const catNames = {
+    fraction: '分数', decimal: '小数', area: '面积', speed: '行程', ratio: '比例'
+  };
+  const catName = state.currentCategory === 'all' ? catNames[getCategory(q)] : catNames[state.currentCategory];
+
+  const letters = ['A', 'B', 'C', 'D'];
+  
+  let html = `
+    <div class="question-card">
+      <span class="q-number">第 ${state.currentIndex + 1} 题</span>
+      <span class="q-category">${catName}</span>
+      <div class="q-text">${q.text}</div>
+      <div class="q-hint" id="hint-box">💡 提示：${q.explanation}</div>
+      <div class="options">
+  `;
+
+  q.options.forEach((opt, i) => {
+    html += `
+      <button class="option-btn" onclick="checkAnswer(${i})" id="opt-${i}">
+        <span class="letter">${letters[i]}</span>
+        <span>${opt}</span>
+      </button>
+    `;
+  });
+
+  html += `
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions" id="actions" style="display:none">
+        <button class="action-btn hint-btn" onclick="showHint()" id="hint-btn">💡 看解析</button>
+        <button class="action-btn next-btn" onclick="nextQuestion()">下一题 →</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('question-area').innerHTML = html;
+  document.getElementById('current-q').textContent = state.currentIndex + 1;
+}
+
+function getCategory(q) {
+  for (const [cat, arr] of Object.entries(questions)) {
+    if (arr.includes(q)) return cat;
+  }
+  return 'fraction';
+}
+
+function checkAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  state.total++;
+
+  const q = state.currentQuestions[state.currentIndex];
+  const isCorrect = idx === q.answer;
+  const feedback = document.getElementById('feedback');
+
+  // Mark buttons
+  document.getElementById(`opt-${q.answer}`).classList.add('correct');
+  if (!isCorrect) {
+    document.getElementById(`opt-${idx}`).classList.add('wrong');
+  }
+
+  // Disable all buttons
+  document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+
+  if (isCorrect) {
+    state.correct++;
+    state.streak++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    
+    let points = 10;
+    if (state.streak >= 5) points = 20;
+    else if (state.streak >= 3) points = 15;
+    state.score += points;
+
+    feedback.className = 'feedback show correct';
+    feedback.innerHTML = `✅ 回答正确！+${points}分 ${state.streak >= 3 ? '🔥 连击 x' + state.streak : ''}`;
+
+    if (state.streak >= 3) {
+      const popup = document.getElementById('streak-popup');
+      document.getElementById('streak-num').textContent = state.streak;
+      popup.classList.add('show');
+      setTimeout(() => popup.classList.remove('show'), 2000);
+    }
+
+    checkAchievements();
+    
+    if (state.streak >= 3) spawnConfetti();
+  } else {
+    state.streak = 0;
+    feedback.className = 'feedback show wrong';
+    feedback.innerHTML = `❌ 答错了！正确答案是 ${['A','B','C','D'][q.answer]}`;
+  }
+
+  feedback.innerHTML += `<div class="explanation">${q.explanation}</div>`;
+
+  document.getElementById('actions').style.display = 'flex';
+  updateStats();
+}
+
+function showHint() {
+  document.getElementById('hint-box').classList.add('show');
+}
+
+function nextQuestion() {
+  state.currentIndex++;
+  renderQuestion();
+}
+
+function updateStats() {
+  document.getElementById('score').textContent = state.score;
+  document.getElementById('correct-count').textContent = state.correct;
+  document.getElementById('total-count').textContent = state.total;
+  document.getElementById('streak').textContent = state.streak;
+  
+  const progress = (state.currentIndex / state.currentQuestions.length) * 100;
+  document.getElementById('progress').style.width = progress + '%';
+}
+
+function showResult() {
+  document.getElementById('question-area').style.display = 'none';
+  document.getElementById('categories').style.display = 'none';
+  
+  const screen = document.getElementById('result-screen');
+  screen.classList.add('show');
+  
+  const accuracy = state.total > 0 ? Math.round((state.correct / state.total) * 100) : 0;
+  
+  let emoji = '🎉', title = '太棒了！';
+  if (accuracy === 100) { emoji = '🏆'; title = '满分通关！'; }
+  else if (accuracy >= 80) { emoji = '🌟'; title = '非常优秀！'; }
+  else if (accuracy >= 60) { emoji = '😊'; title = '继续加油！'; }
+  else { emoji = '💪'; title = '多多练习！'; }
+  
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = `正确率 ${accuracy}%，最高连击 ${state.maxStreak}`;
+  document.getElementById('r-correct').textContent = state.correct;
+  document.getElementById('r-accuracy').textContent = accuracy + '%';
+  document.getElementById('r-score').textContent = state.score;
+  
+  document.getElementById('progress').style.width = '100%';
+  
+  if (accuracy >= 80) spawnConfetti(20);
+}
+
+function restart() {
+  startRound();
+}
+
+function checkAchievements() {
+  achievements.forEach(a => {
+    if (!unlockedAchievements.has(a.id) && a.check()) {
+      unlockedAchievements.add(a.id);
+      showAchievement(a);
+    }
+  });
+}
+
+function showAchievement(a) {
+  document.getElementById('ach-emoji').textContent = a.emoji;
+  document.getElementById('ach-title').textContent = a.title;
+  document.getElementById('ach-desc').textContent = a.desc;
+  document.getElementById('achievement').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+  
+  setTimeout(() => {
+    document.getElementById('achievement').classList.remove('show');
+    document.getElementById('overlay').classList.remove('show');
+  }, 2500);
+}
+
+function spawnConfetti(count = 10) {
+  const colors = ['#6C5CE7', '#00CEC9', '#FD79A8', '#FDCB6E', '#00B894', '#E17055'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.width = (Math.random() * 10 + 6) + 'px';
+      el.style.height = el.style.width;
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, i * 80);
+  }
+}
+
+// Initialize
+startRound();
+</script>
+</body>
+</html>
